@@ -33,7 +33,7 @@
   <!-- 2. Кнопка запуска -->
   <button id="start-btn">Запустить AR</button>
 
-  <!-- 3. Сцена A-Frame и MindAR с добавленными фильтрами -->
+  <!-- 3. Сцена A-Frame и MindAR -->
   <a-scene
     mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001; uiLoading: yes; uiScanning: yes; uiError: yes;"
     color-space="sRGB"
@@ -55,12 +55,13 @@
       <a-light type="ambient" color="#ffffff" intensity="1"></a-light>
       <a-light type="directional" color="#ffffff" intensity="0.8" position="1 2 1"></a-light>
 
-      <!-- 3D-модель -->
+      <!-- 3D-модель с добавленным компонентом вращения -->
       <a-gltf-model
         src="#monitorModel"
         position="0 0 0"
         scale="0.5 0.5 0.5"
         rotation="0 0 0"
+        drag-rotate
       ></a-gltf-model>
     </a-entity>
   </a-scene>
@@ -72,6 +73,58 @@
       const scene = document.querySelector('a-scene');
       if (scene && scene.systems['mindar-image-system']) {
         scene.systems['mindar-image-system'].start();
+      }
+    });
+  </script>
+
+  <!-- 5. Компонент для вращения модели пальцем -->
+  <script>
+    AFRAME.registerComponent('drag-rotate', {
+      init: function () {
+        this.ifMouseDown = false;
+        this.x_cord = 0;
+        this.y_cord = 0;
+
+        // Отслеживаем события касания и мыши (для теста на ПК)
+        document.addEventListener('touchstart', this.onStart.bind(this), { passive: false });
+        document.addEventListener('touchend', this.onEnd.bind(this));
+        document.addEventListener('touchmove', this.onMove.bind(this), { passive: false });
+        
+        document.addEventListener('mousedown', this.onStart.bind(this));
+        document.addEventListener('mouseup', this.onEnd.bind(this));
+        document.addEventListener('mousemove', this.onMove.bind(this));
+      },
+
+      onStart: function (event) {
+        this.ifMouseDown = true;
+        let clientX = event.touches ? event.touches[0].clientX : event.clientX;
+        let clientY = event.touches ? event.touches[0].clientY : event.clientY;
+        this.x_cord = clientX;
+        this.y_cord = clientY;
+      },
+
+      onEnd: function () {
+        this.ifMouseDown = false;
+      },
+
+      onMove: function (event) {
+        if (!this.ifMouseDown) return;
+
+        let clientX = event.touches ? event.touches[0].clientX : event.clientX;
+        let clientY = event.touches ? event.touches[0].clientY : event.clientY;
+
+        let deltaX = clientX - this.x_cord;
+        let deltaY = clientY - this.y_cord;
+
+        // Вращаем модель
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          this.el.object3D.rotateY(deltaX * 0.01);
+        } else {
+          this.el.object3D.rotateX(deltaY * 0.01);
+        }
+
+        this.x_cord = clientX;
+        this.y_cord = clientY;
       }
     });
   </script>
