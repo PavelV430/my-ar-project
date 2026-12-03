@@ -4,14 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>AR Monitor</title>
-  <!-- A-Frame -->
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <!-- MindAR для A-Frame -->
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  
+  <!-- 1. Локальные скрипты (чтобы не было белого экрана из-за блокировок CDN) -->
+  <script src="./aframe.min.js"></script>
+  <script src="./mindar-image-aframe.prod.js"></script>
+
+  <style>
+    body { margin: 0; overflow: hidden; }
+    /* Стиль для кнопки запуска AR */
+    #start-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 15px 30px;
+      font-size: 20px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      z-index: 9999;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
+
+  <!-- 2. Кнопка запуска (нужна для разрешения камеры в мобильных браузерах) -->
+  <button id="start-btn">Запустить AR</button>
+
+  <!-- 3. Сцена A-Frame и MindAR -->
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiScanning: no;"
+    mindar-image="imageTargetSrc: ./targets.mind; uiLoading: yes; uiScanning: yes; uiError: yes;"
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
@@ -25,13 +50,13 @@
     <!-- Камера -->
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- Целевое изображение: targetIndex 0 — первое изображение в .mind -->
+    <!-- Целевое изображение (индекс 0) -->
     <a-entity mindar-image-target="targetIndex: 0">
-      <!-- Свет, чтобы модель не была чёрной -->
+      <!-- Освещение, чтобы модель не была черной -->
       <a-light type="ambient" color="#ffffff" intensity="1"></a-light>
       <a-light type="directional" color="#ffffff" intensity="0.8" position="1 2 1"></a-light>
 
-      <!-- Модель. Если она слишком большая/маленькая — меняйте scale -->
+      <!-- 3D-модель -->
       <a-gltf-model
         src="#monitorModel"
         position="0 0 0"
@@ -40,5 +65,19 @@
       ></a-gltf-model>
     </a-entity>
   </a-scene>
+
+  <!-- 4. Скрипт для обработки нажатия кнопки и запуска камеры -->
+  <script>
+    document.getElementById('start-btn').addEventListener('click', function() {
+      // Скрываем кнопку
+      this.style.display = 'none';
+      
+      // Запускаем систему MindAR
+      const scene = document.querySelector('a-scene');
+      if (scene && scene.systems['mindar-image-system']) {
+        scene.systems['mindar-image-system'].start();
+      }
+    });
+  </script>
 </body>
 </html>
