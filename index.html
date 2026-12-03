@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>AR Monitor</title>
   
-  <!-- 1. Локальные скрипты (чтобы не было белого экрана из-за блокировок CDN) -->
+  <!-- 1. Локальные скрипты -->
   <script src="./aframe.min.js"></script>
   <script src="./mindar-image-aframe.prod.js"></script>
 
   <style>
     body { margin: 0; overflow: hidden; }
-    /* Стиль для кнопки запуска AR */
     #start-btn {
       position: absolute;
       top: 50%;
@@ -31,12 +30,12 @@
 </head>
 <body>
 
-  <!-- 2. Кнопка запуска (нужна для разрешения камеры в мобильных браузерах) -->
+  <!-- 2. Кнопка запуска -->
   <button id="start-btn">Запустить AR</button>
 
-  <!-- 3. Сцена A-Frame и MindAR -->
+  <!-- 3. Сцена A-Frame и MindAR с добавленными фильтрами -->
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; uiLoading: yes; uiScanning: yes; uiError: yes;"
+    mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001; uiLoading: yes; uiScanning: yes; uiError: yes;"
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
@@ -52,7 +51,7 @@
 
     <!-- Целевое изображение (индекс 0) -->
     <a-entity mindar-image-target="targetIndex: 0">
-      <!-- Освещение, чтобы модель не была черной -->
+      <!-- Освещение -->
       <a-light type="ambient" color="#ffffff" intensity="1"></a-light>
       <a-light type="directional" color="#ffffff" intensity="0.8" position="1 2 1"></a-light>
 
@@ -66,13 +65,10 @@
     </a-entity>
   </a-scene>
 
-  <!-- 4. Скрипт для обработки нажатия кнопки и запуска камеры -->
+  <!-- 4. Скрипт для кнопки -->
   <script>
     document.getElementById('start-btn').addEventListener('click', function() {
-      // Скрываем кнопку
       this.style.display = 'none';
-      
-      // Запускаем систему MindAR
       const scene = document.querySelector('a-scene');
       if (scene && scene.systems['mindar-image-system']) {
         scene.systems['mindar-image-system'].start();
