@@ -3,13 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>AR Monitor</title>
-
-  <!-- PWA: манифест и цвет темы -->
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#4CAF50">
-
-  <!-- Локальные скрипты -->
+  <title>AR Tech Demo</title>
+  
+  <!-- 1. Локальные скрипты -->
   <script src="./aframe.min.js"></script>
   <script src="./mindar-image-aframe.prod.js"></script>
 
@@ -34,37 +30,43 @@
 </head>
 <body>
 
-  <!-- Кнопка запуска -->
   <button id="start-btn">Запустить AR</button>
 
-  <!-- Сцена A-Frame и MindAR -->
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001; uiLoading: yes; uiScanning: yes; uiError: yes;"
+    mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001; uiLoading: yes; uiScanning: yes; uiError: yes; maxTrack: 2;"
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
-    <!-- Загрузка модели -->
+    <!-- Загрузка обеих моделей -->
     <a-assets>
       <a-asset-item id="monitorModel" src="./Monitor.glb"></a-asset-item>
+      <a-asset-item id="computerModel" src="./Computer.glb"></a-asset-item>
     </a-assets>
 
-    <!-- Камера -->
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- Целевое изображение (индекс 0) -->
+    <!-- Модель 1: Монитор (привязана к первому изображению, targetIndex: 0) -->
     <a-entity mindar-image-target="targetIndex: 0">
-      <!-- Освещение -->
       <a-light type="ambient" color="#ffffff" intensity="1"></a-light>
       <a-light type="directional" color="#ffffff" intensity="0.8" position="1 2 1"></a-light>
-
-      <!-- 3D-модель с вращением пальцем -->
       <a-gltf-model
         src="#monitorModel"
         position="0 0 0"
         scale="0.5 0.5 0.5"
-        rotation="0 0 0"
+        drag-rotate
+      ></a-gltf-model>
+    </a-entity>
+
+    <!-- Модель 2: Компьютер (привязана ко второму изображению, targetIndex: 1) -->
+    <a-entity mindar-image-target="targetIndex: 1">
+      <a-light type="ambient" color="#ffffff" intensity="1"></a-light>
+      <a-light type="directional" color="#ffffff" intensity="0.8" position="1 2 1"></a-light>
+      <a-gltf-model
+        src="#computerModel"
+        position="0 0 0"
+        scale="0.5 0.5 0.5"
         drag-rotate
       ></a-gltf-model>
     </a-entity>
@@ -81,7 +83,7 @@
     });
   </script>
 
-  <!-- Компонент вращения модели пальцем -->
+  <!-- Компонент для вращения модели пальцем -->
   <script>
     AFRAME.registerComponent('drag-rotate', {
       init: function () {
@@ -92,7 +94,6 @@
         document.addEventListener('touchstart', this.onStart.bind(this), { passive: false });
         document.addEventListener('touchend', this.onEnd.bind(this));
         document.addEventListener('touchmove', this.onMove.bind(this), { passive: false });
-
         document.addEventListener('mousedown', this.onStart.bind(this));
         document.addEventListener('mouseup', this.onEnd.bind(this));
         document.addEventListener('mousemove', this.onMove.bind(this));
@@ -112,10 +113,8 @@
 
       onMove: function (event) {
         if (!this.ifMouseDown) return;
-
         let clientX = event.touches ? event.touches[0].clientX : event.clientX;
         let clientY = event.touches ? event.touches[0].clientY : event.clientY;
-
         let deltaX = clientX - this.x_cord;
         let deltaY = clientY - this.y_cord;
 
@@ -124,23 +123,10 @@
         } else {
           this.el.object3D.rotateX(deltaY * 0.01);
         }
-
         this.x_cord = clientX;
         this.y_cord = clientY;
       }
     });
   </script>
-
-  <!-- Регистрация Service Worker для офлайн-режима -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(reg => console.log('SW зарегистрирован', reg))
-          .catch(err => console.log('Ошибка SW', err));
-      });
-    }
-  </script>
-
 </body>
 </html>
