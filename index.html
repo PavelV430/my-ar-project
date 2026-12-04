@@ -4,8 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>AR Tech Demo</title>
-  
-  <!-- 1. Локальные скрипты -->
+
+  <!-- PWA: манифест и цвет темы -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#4CAF50">
+
+  <!-- Локальные скрипты -->
   <script src="./aframe.min.js"></script>
   <script src="./mindar-image-aframe.prod.js"></script>
 
@@ -47,7 +51,7 @@
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- Модель 1: Монитор (привязана к первому изображению, targetIndex: 0) -->
+    <!-- Модель 1: Монитор (targetIndex: 0) -->
     <a-entity mindar-image-target="targetIndex: 0">
       <a-light type="ambient" color="#ffffff" intensity="1"></a-light>
       <a-light type="directional" color="#ffffff" intensity="0.8" position="1 2 1"></a-light>
@@ -59,7 +63,7 @@
       ></a-gltf-model>
     </a-entity>
 
-    <!-- Модель 2: Компьютер (привязана ко второму изображению, targetIndex: 1) -->
+    <!-- Модель 2: Компьютер (targetIndex: 1) -->
     <a-entity mindar-image-target="targetIndex: 1">
       <a-light type="ambient" color="#ffffff" intensity="1"></a-light>
       <a-light type="directional" color="#ffffff" intensity="0.8" position="1 2 1"></a-light>
@@ -90,7 +94,6 @@
         this.ifMouseDown = false;
         this.x_cord = 0;
         this.y_cord = 0;
-
         document.addEventListener('touchstart', this.onStart.bind(this), { passive: false });
         document.addEventListener('touchend', this.onEnd.bind(this));
         document.addEventListener('touchmove', this.onMove.bind(this), { passive: false });
@@ -98,7 +101,6 @@
         document.addEventListener('mouseup', this.onEnd.bind(this));
         document.addEventListener('mousemove', this.onMove.bind(this));
       },
-
       onStart: function (event) {
         this.ifMouseDown = true;
         let clientX = event.touches ? event.touches[0].clientX : event.clientX;
@@ -106,18 +108,13 @@
         this.x_cord = clientX;
         this.y_cord = clientY;
       },
-
-      onEnd: function () {
-        this.ifMouseDown = false;
-      },
-
+      onEnd: function () { this.ifMouseDown = false; },
       onMove: function (event) {
         if (!this.ifMouseDown) return;
         let clientX = event.touches ? event.touches[0].clientX : event.clientX;
         let clientY = event.touches ? event.touches[0].clientY : event.clientY;
         let deltaX = clientX - this.x_cord;
         let deltaY = clientY - this.y_cord;
-
         if (Math.abs(deltaX) > Math.abs(deltaY)) {
           this.el.object3D.rotateY(deltaX * 0.01);
         } else {
@@ -127,6 +124,17 @@
         this.y_cord = clientY;
       }
     });
+  </script>
+
+  <!-- Регистрация Service Worker для офлайн-режима -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW зарегистрирован', reg))
+          .catch(err => console.log('Ошибка SW', err));
+      });
+    }
   </script>
 </body>
 </html>
